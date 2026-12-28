@@ -1,5 +1,3 @@
-
-
 import logging
 import os
 import time
@@ -14,7 +12,6 @@ from openai import (
     InternalServerError,
 )
 
-# Load environment variables from this project's root directory.
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -25,7 +22,6 @@ if not api_key:
         "GROQ_API_KEY not found. Add it to the project's .env file."
     )
 
-# Configure logging.
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -33,7 +29,6 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# Connect to Groq using its OpenAI-compatible API.
 client = OpenAI(
     api_key=api_key,
     base_url="https://api.groq.com/openai/v1",
@@ -106,15 +101,17 @@ def ask_ai(prompt: str) -> str | None:
             if attempt < MAX_ATTEMPTS:
                 wait_time = 2 ** attempt
 
-                logger.info("Retrying in %s seconds...", wait_time)
+                logger.info(
+                    "Retrying in %s seconds...", wait_time
+                )
+
                 time.sleep(wait_time)
-            else:
-                logger.error("All AI request attempts failed.")
-                return None
 
         except Exception:
-            logger.exception("Non-retryable error during AI request.")
+            logger.exception(
+                "Non-retryable error during AI request."
+            )
             return None
 
+    logger.error("All AI request attempts failed.")
     return None
-
