@@ -1,5 +1,6 @@
 import logging
 import os
+import random
 import time
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from openai import (
     InternalServerError,
 )
 
+# Load environment variables.
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -22,6 +24,7 @@ if not api_key:
         "GROQ_API_KEY not found. Add it to the project's .env file."
     )
 
+# Configure logging.
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -29,6 +32,7 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+# Connect to Groq.
 client = OpenAI(
     api_key=api_key,
     base_url="https://api.groq.com/openai/v1",
@@ -99,10 +103,13 @@ def ask_ai(prompt: str) -> str | None:
             )
 
             if attempt < MAX_ATTEMPTS:
-                wait_time = 2 ** attempt
+
+                # Exponential backoff with jitter.
+                wait_time = (2 ** attempt) + random.uniform(0, 1)
 
                 logger.info(
-                    "Retrying in %s seconds...", wait_time
+                    "Retrying in %.2f seconds...",
+                    wait_time,
                 )
 
                 time.sleep(wait_time)
