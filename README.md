@@ -1,6 +1,7 @@
 AI Customer Complaint Classifier
 
 An LLM-powered customer complaint classification system built with Python, FastAPI and Groq.**
+[Automated Tests](https://github.com/tfayoyin2202044-web/ai-customer-complaint-classifier/actions/workflows/tests.yml/badge.svg)
 
 1. Project Overview
 
@@ -166,3 +167,44 @@ requirements.txt
 9. Technical Skills Demonstrated
 
 Python · REST API Development · FastAPI · LLM Integration · Prompt Engineering · Pydantic Validation · Error Handling · Model Evaluation · Experimentation · JSON Processing
+ Reliability and Automated Testing
+
+The application includes automated tests covering:
+
+- API endpoint functionality
+- Request validation
+- Structured AI response validation
+- External AI service failures
+- Exponential backoff with jitter
+- Retry exhaustion
+
+The test suite uses mocking to simulate AI responses
+and connection failures without making external API calls.
+
+Run the tests locally:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+ Continuous Integration
+
+GitHub Actions automatically runs the test suite on
+every push and pull request in a Linux environment.
+
+ Docker Support
+
+The application can be built and run inside Docker
+for a consistent execution environment.
+
+Build the image:
+
+```bash
+docker build -t complaint-classifier:1.0 .
+```
+
+Run the container:
+
+```bash
+docker run -d --name complaint-api -p 127.0.0.1:8000:8000 --env-file .env complaint-classifier:1.0
+```
