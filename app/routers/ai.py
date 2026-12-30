@@ -1,15 +1,17 @@
-
 import json
 
 from fastapi import APIRouter, HTTPException
 from pydantic import ValidationError
 
 from app.ai_schemas import ComplaintRequest, ComplaintResponse
+from app.rate_limit import check_rate_limit
 from llm_client import ask_ai
+
 from prompt_templates import (
     COMPLAINT_SYSTEM_PROMPT,
     build_complaint_prompt,
 )
+
 
 router = APIRouter(
     prefix="/ai",
@@ -22,6 +24,8 @@ router = APIRouter(
     response_model=ComplaintResponse,
 )
 def classify_complaint(request: ComplaintRequest):
+
+    check_rate_limit()
 
     prompt = (
         COMPLAINT_SYSTEM_PROMPT
@@ -39,7 +43,6 @@ def classify_complaint(request: ComplaintRequest):
 
     try:
         result = json.loads(ai_response)
-
         validated_result = ComplaintResponse(**result)
 
         return validated_result
